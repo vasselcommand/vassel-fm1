@@ -87,4 +87,14 @@ repo = conf["repo"]
 for k, v in (("RES", ""), ("RES_JA", ""), ("NAME", "VASSEL"), ("REPO", repo), ("REPO_SHORT", repo.split("//")[1]),
              ("LICENSE", conf["licence"]), ("CREDITS", " " + conf["credits"])):
     html = html.replace("{{" + k + "}}", v)
+# VASSEL look: the website's colours and lettering. Only styles: nothing in how it installs changes
+html = patch(html, "</style>", """
+  @font-face { font-family: osifont; src: url(../osifont.woff2) format("woff2"); font-display: swap; }
+  :root, :root:not([data-theme="light"]), :root[data-theme="dark"] { --bg: #000d14; --fg: #f5f7fa; --dim: #a9d3d8; --accent: #f6d400; --on-accent: #1b1a00; --bad: #ff9d8a; --focus: #f5f7fa; color-scheme: dark; }
+  body { font: 19px/1.5 osifont, "Share Tech", "DIN Alternate", sans-serif; background: #000d14 url(../art/siren.webp) 50% 0 / cover no-repeat fixed; }
+  main, footer { box-sizing: border-box; max-width: 640px; padding-left: 28px; padding-right: 28px; background: #000d14e0; }
+  h1 { font-size: clamp(38px, 7vw, 56px); font-weight: 400; line-height: 1.1; } h2 { font-size: 27px; font-weight: 400; }
+  .small, .lang { font-size: 17px; } button, dialog, .backup { border-radius: 0; } button { min-height: 48px; font-size: 20px; }
+  .backup { background: #05263a; } .backup strong, #alert { font-weight: 400; } dialog { background: #05263a; }
+</style>""")
 out.write_text(html.replace("/*LIB*/", lib).replace("/*META*/", meta).replace("/*APP*/", "null"), encoding="utf-8")

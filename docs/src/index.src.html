@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VASSEL, a generative ambient story for the FM‑1</title>
+<meta name="description" content="Seven chapters of generative ambient for the M‑VAVE FM‑1, from an ice base to the bottom of an ocean that remembers what you play.">
+<meta property="og:title" content="VASSEL">
+<meta property="og:description" content="A generative ambient story in seven chapters for the M‑VAVE FM‑1.">
+<meta property="og:image" content="https://vasselcommand.github.io/vassel-fm1/art/share.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#00131c">
+<link rel="icon" href="art/icon.svg" type="image/svg+xml">
+<link rel="preload" href="osifont.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:osifont;src:url(osifont.woff2) format("woff2");font-display:swap}
+:root{--ink:#000d14;--paper:#f5f7fa;--aqua:#62cfd9;--soft:#a9d3d8;--sun:#f6d400;--gut:clamp(20px,4.4vw,72px)}
+*{box-sizing:border-box}
+html{background:var(--ink);color:var(--paper);-webkit-text-size-adjust:100%}
+body{margin:0;font:19px/1.5 osifont,"Share Tech","DIN Alternate",sans-serif;overflow-x:clip}
+h1,h2,h3,p,ol,ul{margin:0;padding:0;font-weight:400}
+a{color:inherit;text-underline-offset:.2em}
+img,canvas,svg{display:block}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--paper);outline-offset:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.btn{display:inline-flex;align-items:center;min-height:52px;padding:4px 24px;font-size:20px;line-height:1.2;text-decoration:none;border:2px solid var(--paper);color:var(--paper);background:#000d1466}
+.btn:hover{background:var(--paper);color:var(--ink)}
+.btn.sun{background:var(--sun);border-color:var(--sun);color:#1b1a00}
+.btn.sun:hover{background:#fff3a0;border-color:#fff3a0}
+
+/* the bar that stays */
+.bar{position:fixed;inset:0 0 auto 0;z-index:9;display:flex;align-items:center;gap:22px;padding:14px var(--gut);pointer-events:none}
+.bar::before{content:"";position:absolute;inset:0 0 -26px;z-index:-1;background:linear-gradient(#000d14d9,#000d1400);opacity:0;transition:opacity .4s}.bar.in::before{opacity:1}
+.bar>*{pointer-events:auto}
+.bar .home{margin-right:auto;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
+.bar.in .home{opacity:1;visibility:visible}
+.bar .home svg{width:124px;height:auto}
+.bar button{min-height:44px;font-size:18px}
+#snd{padding:0 16px;border:2px solid var(--sun);color:var(--sun);background:#000d1499}
+#snd[aria-pressed=true]{background:var(--sun);color:#1b1a00}
+
+/* first view */
+.hero{position:relative;height:max(120vw,150vh);height:max(120vw,150svh);overflow:hidden;background:#001a22}
+.hero picture img{position:absolute;left:0;top:-15vw;width:100%;height:calc(100% + 15vw);object-fit:cover;object-position:50% 0}
+.hero::after{content:"";position:absolute;inset:auto 0 0;height:34%;background:linear-gradient(#000d1400,var(--ink))}
+.hero .in{position:absolute;inset:0 0 auto;height:100vh;height:100svh;padding:0 var(--gut) clamp(28px,6vh,64px);display:flex;flex-direction:column;justify-content:flex-end;z-index:1}
+.hero h1 svg{width:min(100%,56vw);height:auto;filter:drop-shadow(0 6px 26px #00131caa)}
+.hero .row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px 60px;margin-top:clamp(18px,3vh,32px)}
+.hero .row p{font-size:clamp(21px,1.9vw,29px);line-height:1.32;max-width:23em;text-wrap:balance;text-shadow:0 0 18px #00131c}
+.acts{display:flex;flex-wrap:wrap;gap:14px}
+.sink{position:absolute;z-index:1;left:var(--gut);bottom:9%;font-size:clamp(24px,2.7vw,40px);line-height:1.25;max-width:21em;color:var(--soft);text-wrap:balance}
+
+/* the descent: one stage, the scroll moves it */
+#way{position:relative;height:1050vh}
+#stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--ink)}
+.art{position:absolute;inset:0;opacity:0;transition:opacity 1s;overflow:hidden}
+.art.on{opacity:1}
+.art .pan{position:absolute;left:0;top:0;width:100%;min-height:100%;will-change:transform}
+.art img{width:100%;height:100%;min-height:100vh;object-fit:cover;object-position:100% 0}
+.art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000d14e6,#000d14a6 26%,#000d1400 56%)}
+.art.day::after{background:linear-gradient(90deg,#0a1230e0,#0a1230b0 27%,#0a123000 55%)}
+.side{position:absolute;left:var(--gut);top:84px;bottom:clamp(24px,5vh,52px);width:min(34.5vw,560px);display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+#scr{flex:none;touch-action:pan-y;cursor:pointer;background:#000;box-shadow:0 0 0 2px #0a3540,0 0 70px #1b8c9640}
+.note{font-size:17px;line-height:1.35;color:var(--soft);margin-top:10px;max-width:22em}
+.txt{position:relative;flex:none;display:grid}
+.ch{grid-area:1/1;align-self:end;opacity:0;transition:opacity .35s}
+.ch.on{opacity:1;transition:opacity .7s .35s}
+.ch .where{color:var(--aqua);font-size:18px}
+.ch h2{font-size:clamp(46px,6.2vw,104px);line-height:.98;margin:2px 0 14px -.03em;white-space:nowrap}
+.ch p.b{max-width:25em;font-size:clamp(18px,1.4vw,21px);line-height:1.45}
+.ch q{display:block;quotes:none;margin-top:12px;color:var(--aqua);font-size:18px;line-height:1.35}
+.day-on .ch q,.day-on .ch .where,.day-on .note{color:#ffd9a8}
+
+/* the scale at the right edge */
+.scale{position:absolute;right:var(--gut);top:16vh;bottom:12vh;width:40px}
+.scale::before{content:"";position:absolute;right:0;top:0;bottom:0;width:13px;background:repeating-linear-gradient(#f5f7faa0 0 1px,#0000 1px 2.5%);border-right:2px solid var(--paper)}
+.scale a{position:absolute;right:26px;transform:translateY(-50%);white-space:nowrap;text-decoration:none;font-size:17px;line-height:1;padding:12px 10px;opacity:0;background:#000d14d9;transition:opacity .2s}
+.scale a::after{content:"";position:absolute;right:-26px;top:50%;width:22px;height:2px;background:var(--paper)}
+.scale:hover a,.scale:focus-within a{opacity:1}
+.scale a:hover{color:var(--aqua)}
+.scale a[aria-current]{visibility:hidden}
+#mark{position:absolute;right:-2px;top:0;display:flex;align-items:center;gap:12px;transform:translateY(-50%);white-space:nowrap;font-size:26px;line-height:1;pointer-events:none;font-variant-numeric:tabular-nums}
+#mark small{font-size:17px;color:var(--paper)}
+#mark small,#mark span{background:#000d14cc;padding:7px 9px}#mark small{margin-right:-12px;padding-right:0}
+#mark i{width:38px;height:3px;background:var(--paper)}
+
+/* the crew */
+.crew{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);background:#00161e;overflow:hidden}
+.crew .t{padding:clamp(70px,11vh,130px) var(--gut);align-self:center}
+h2.big{font-size:clamp(40px,4.7vw,76px);line-height:1.16;text-wrap:balance}
+.lead{font-size:clamp(20px,1.6vw,24px);line-height:1.42;margin-top:18px;max-width:27em;color:var(--soft)}
+.crew ul{list-style:none;margin-top:34px;border-top:1px solid #62cfd955}
+.crew li button{display:grid;grid-template-columns:5.2em 1fr;gap:2px 18px;align-items:baseline;width:100%;text-align:left;padding:13px 8px 13px 0;border-bottom:1px solid #62cfd955}
+.crew li b{font-weight:400;font-size:29px;line-height:1.1}
+.crew li span{color:var(--soft);line-height:1.35}
+.crew li button:hover,.crew li button[aria-pressed=true]{background:linear-gradient(90deg,#62cfd900,#62cfd926)}
+.crew li button[aria-pressed=true] b{color:var(--aqua)}
+.crew figure{margin:0;position:relative;min-height:760px}
+.crew figure img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.crew figure::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#00161e,#00161e00 24%)}
+
+/* on the synth */
+.use{padding:clamp(80px,13vh,160px) var(--gut);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:50px clamp(40px,8vw,140px);background:var(--ink)}
+.use dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:14px 26px;align-content:start;font-size:20px;line-height:1.4}
+.use dt{color:var(--aqua);white-space:nowrap}
+.use dd{margin:0}
+.use .acts{margin-top:30px}
+.get{position:relative;background:#05263a;padding:clamp(80px,13vh,150px) var(--gut)}
+.get .g{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:44px clamp(40px,8vw,140px)}
+.get ol{list-style:none;counter-reset:s;font-size:20px;line-height:1.42}
+.get li{counter-increment:s;display:grid;grid-template-columns:1.6em 1fr;padding:13px 0;border-top:1px solid #62cfd955}
+.get li::before{content:counter(s);color:var(--aqua)}
+.get .acts{margin-top:32px}
+.get .small{font-size:17px;color:var(--soft);margin-top:20px;max-width:30em}
+
+footer{position:relative;padding:clamp(64px,10vh,110px) var(--gut) 44px;display:grid;grid-template-columns:auto 1fr;gap:30px clamp(30px,6vw,100px);align-items:end;background:var(--ink)}
+footer .patch{width:clamp(130px,15vw,210px);height:auto}
+footer .motto{font-size:clamp(26px,3vw,46px);line-height:1.15}
+footer nav{display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:18px}
+footer nav a{padding:8px 0}
+footer .fine{grid-column:1/-1;font-size:16px;line-height:1.5;color:#8fb7bd;max-width:74em}
+
+@media (max-width:860px),(max-aspect-ratio:1/1){
+ .hero{height:150svh}.hero picture img{top:0;height:100%}.hero h1 svg{width:100%}
+ .art img{object-position:50% 0}
+ #a1 img{object-position:88% 0}#a0 img{object-position:72% 0}
+ .art::after,.art.day::after{background:linear-gradient(#000d1433,#000d1400 20% 46%,#000d14eb 68%,#000d14)}
+ .art.day::after{background:linear-gradient(#0a123000 46%,#0a1230e0 68%,#0a1230)}
+ .side{width:auto;right:var(--gut);top:74px;justify-content:space-between}
+ .ch h2{font-size:clamp(46px,14vw,92px)}
+ .scale{top:92px;bottom:auto;height:34svh}
+ .scale a,.scale:hover a{font-size:0;width:44px;height:30px;padding:0;right:-6px;opacity:1;background:none}.scale a::after{right:6px}
+ #mark{font-size:20px}#mark small{display:none}
+ .crew,.use,.get .g{grid-template-columns:minmax(0,1fr)}
+ .crew .t{order:2;padding-top:0;margin-top:-90px;z-index:1}
+ .crew figure{min-height:0;aspect-ratio:1024/1180}
+ .crew figure::after{background:linear-gradient(#00161e00 55%,#00161e 97%)}
+ .use dl{grid-template-columns:1fr;gap:0}.use dd{margin-bottom:16px}
+}
+@media (max-width:520px){.bar{gap:16px}.bar .home svg{width:96px}.acts .btn{flex:1 1 auto;justify-content:center}footer{grid-template-columns:1fr}.note{font-size:16px;max-width:none}.crew li button{grid-template-columns:4.6em 1fr}}
+@media (prefers-reduced-motion:reduce){.art,.ch,.ch.on,.bar .home{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="wm" viewBox="5 4 737 111"><path d="@@WORD@@"/></symbol><symbol id="em" viewBox="0 0 333 382"><path fill-rule="evenodd" d="@@EMB@@"/></symbol></svg>
+<header class="bar" id="bar">
+ <a class="home" href="#top" aria-label="VASSEL, back to the top"><svg viewBox="0 0 737 111" fill="currentColor"><use href="#wm" width="737" height="111"/></svg></a>
+ <button id="lng" lang="es" aria-label="Español">ES</button>
+ <button id="snd" aria-pressed="false" data-es="Sonido">Sound</button>
+</header>
+
+<main id="top">
+<section class="hero">
+ <picture><source media="(max-width:700px)" srcset="art/hero-m.webp"><img src="art/hero.webp" alt="" fetchpriority="high"></picture>
+ <div class="in">
+  <h1 aria-label="VASSEL"><svg viewBox="0 0 737 111" fill="currentColor" aria-hidden="true"><use href="#wm" width="737" height="111"/></svg></h1>
+  <div class="row">
+   <p data-es="Una historia que se toca sola, para el M‑VAVE FM‑1. Siete capítulos de ambient generativo, desde una base de hielo hasta el fondo de un océano que recuerda lo que tocas.">A story that plays itself, for the M‑VAVE FM‑1. Seven chapters of generative ambient, from an ice base to the bottom of an ocean that remembers what you play.</p>
+   <div class="acts"><button class="btn sun" id="go" data-es="Bajar con sonido">Descend with sound</button><a class="btn" href="install/" data-es="Instalar en un FM‑1">Install on an FM‑1</a></div>
+  </div>
+ </div>
+ <p class="sink" data-es="Thalassa Prime no es un destino. Es una resonancia.">Thalassa Prime is not a destination. It is a resonance.</p>
+</section>
+
+<section id="way" aria-label="The seven chapters">
+ <div id="stage">
+  <div id="arts" aria-hidden="true"></div>
+  <div class="side">
+   <div><canvas id="scr" width="240" height="240" role="img" aria-label="The FM‑1's screen, running the firmware live"></canvas>
+   <p class="note" id="note" data-es="Es el firmware de verdad, funcionando en esta página. Tócalo para que suene.">This is the real firmware, running in this page. Touch it to play.</p></div>
+   <div class="txt" id="txt"></div>
+  </div>
+  <nav class="scale" id="scale" aria-label="Chapters"><div id="mark" aria-hidden="true"><small></small><span></span><i></i></div></nav>
+ </div>
+</section>
+
+<section class="crew">
+ <div class="t">
+  <h2 class="big" data-es="Tocas con la voz de alguien">You play in someone's voice</h2>
+  <p class="lead" data-es="El botón EDIT cambia quién suena bajo tus dedos. Pulsa un nombre para oírlo aquí.">The EDIT button changes who sounds under your fingers. Press a name to hear them here.</p>
+  <ul id="voices"></ul>
+ </div>
+ <figure><img src="art/crew.webp" alt="Ari, Lira, Cael and Marek above a dark sea, with SIREN's sign glowing between them" loading="lazy" width="1024" height="1300"></figure>
+</section>
+
+<section class="use">
+ <div>
+  <h2 class="big" data-es="Déjalo solo, o tócalo">Leave it alone, or play it</h2>
+  <p class="lead" data-es="Pulsa SEQ y la historia se cuenta sola en unos 38 minutos. O quédate en un capítulo toda la noche. No hay ritmo, y las teclas empiezan en una escala segura.">Press SEQ and the story tells itself in about 38 minutes. Or stay in one chapter all night. There is no beat, and the keys start in a safe scale.</p>
+  <div class="acts"><a class="btn" id="map" href="vassel-controls.pdf" data-es="Mapa de controles (PDF)">Control map (PDF)</a><a class="btn" href="play/" data-es="Tocarlo entero en el navegador">Play all of it in the browser</a></div>
+ </div>
+ <dl id="ctl"></dl>
+</section>
+
+<section class="get">
+ <div class="g">
+  <div><h2 class="big" data-es="Ponlo en tu FM‑1">Put it on your FM‑1</h2>
+  <p class="lead" data-es="Gratis y de código abierto. Tarda alrededor de un minuto, y puedes volver al firmware oficial cuando quieras.">Free and open source. It takes about a minute, and you can go back to the official firmware whenever you like.</p>
+  <div class="acts"><a class="btn sun" href="install/" data-es="Instalar VASSEL 0.8">Install VASSEL 0.8</a><a class="btn" href="https://github.com/vasselcommand/vassel-fm1" data-es="Código fuente">Source code</a></div></div>
+  <div><ol id="steps"></ol>
+  <p class="small" data-es="Versión beta. Firmware no oficial, sin garantía. M‑VAVE no participa en este proyecto.">Beta version. Unofficial firmware, without warranty. M‑VAVE is not involved in this project.</p></div>
+ </div>
+</section>
+</main>
+
+<footer>
+ <img class="patch" src="art/patch.webp" alt="VASSEL Autonomous Nautical Command, embroidered patch" loading="lazy" width="420" height="420">
+ <div><p class="motto" lang="la">Astros supra, abyssus infra</p>
+ <nav aria-label="Links"><a href="https://www.instagram.com/vassel_mission/">Instagram</a><a href="https://github.com/vasselcommand/vassel-fm1">GitHub</a><a href="play/" data-es="Versión de navegador">Browser version</a><a href="install/" data-es="Instalador">Installer</a></nav></div>
+ <p class="fine" data-es="Historia, personajes, ilustraciones e identidad: David Sánchez de Mingo. Todos los derechos reservados. El código del firmware es MPL-2.0. Construido sobre fm1-base, de Charles Vestal, y felucca-bsp, de Leo Kuroshita (Hügelton Instruments). Letra: osifont (GPL con excepción de fuente).">Story, characters, illustrations and identity: David Sánchez de Mingo. All rights reserved. The firmware's code is MPL-2.0. Built on fm1-base by Charles Vestal and felucca-bsp by Leo Kuroshita (Hügelton Instruments). Lettering: osifont (GPL with font exception).</p>
+</footer>
+
+<script>
+"use strict";
+const $=i=>document.getElementById(i),rm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const CH=[
+{a:"cryo",r:1720/1290,n:["CRYO-7","CRYO-7"],w:["Cryo-7 base","Base Cryo-7"],l:["Cycle","Ciclo"],
+ b:["The ice hums at 142 Hz. In the east corridor Ari walks towards a light that was not there yesterday.","El hielo zumba a 142 Hz. En el pasillo este, Ari camina hacia una luz que ayer no estaba."],
+ q:["The recorder switches itself on.","La grabadora se enciende sola."],f:j=>String(211+(j*7>>16))},
+{a:"drift",r:1536/1024,n:["DRIFT","DERIVA"],w:["Sector 34-Epsilon","Sector 34-Épsilon"],l:["Distance","Distancia"],
+ b:["Thalassa Prime grows in the window. A radio searches the dark, and something out there keeps answering.","Thalassa Prime crece en la ventana. Una radio busca en la oscuridad, y algo ahí fuera sigue contestando."],
+ q:["The threshold is not distance. It is decision.","El umbral no es distancia. Es decisión."],f:j=>km(412000-(j>>4)*96)},
+{a:"nave",r:1720/1536,n:["VASSEL_01","VASSEL_01"],w:["Sonic hull","Casco sónico"],l:["Ship's time","Hora a bordo"],
+ b:["Footsteps, servos, somebody's piano. Sunlight crosses the ship once a day, and at night the crew sleep.","Pasos, servos, el piano de alguien. La luz del sol cruza la nave una vez al día, y de noche la tripulación duerme."],
+ q:["They all dream the same dream.","Todos sueñan lo mismo."],f:j=>{const m=((j+21000&65535)>>4)*1440>>12;return String(m/60|0).padStart(2,"0")+":"+String(m%60).padStart(2,"0")}},
+{a:"surface",r:1720/1200,n:["SURFACE","SUPERFICIE"],w:["Threshold","Umbral"],l:["Altitude","Altura"],
+ b:["There is no land. The ship comes down to the water, a horn sounds far away, and the sea begins to write.","No hay tierra. La nave baja hacia el agua, una bocina suena a lo lejos y el mar empieza a escribir."],
+ q:["The sea does not turn. It sighs.","El mar no gira. Suspira."],f:j=>Math.max(1,820-((j>>4)/5|0))+" M"},
+{a:"abyss",r:1720/1400,n:["ABYSS","ABISMO"],w:["Epicentral fault","Falla epicentral"],l:["Depth","Profundidad"],
+ b:["The light goes first. What you played on the way down comes back from below, changed.","Lo primero que se va es la luz. Lo que tocaste al bajar vuelve desde el fondo, cambiado."],
+ q:["The ocean remembers more than it holds.","El océano recuerda más de lo que contiene."],f:j=>"−"+(40+((j>>4)*27/10|0))+" M"},
+{a:"siren",r:1720/1300,n:["SIREN","SIREN"],w:["Core","Núcleo"],l:["Synchrony","Sincronía"],
+ b:["She dreamed of the sea before anyone switched her on. Down here she has a voice, and no words.","Soñó con el mar antes de que nadie la encendiera. Aquí abajo tiene voz, y ninguna palabra."],
+ q:["I am ship. I am voice. I am fall.","Soy nave. Soy voz. Soy caída."],f:j=>(j/648|0)+"%"},
+{a:"return",r:1720/1390,n:["RETURN?","¿RETORNO?"],n2:["REBIRTH?","¿RENACER?"],w:["Open channel","Canal abierto"],l:["Distance","Distancia"],day:1,
+ b:["What goes home is made of everything you played. Play enough, and this chapter takes another name.","Lo que vuelve a casa está hecho de todo lo que tocaste. Toca lo suficiente y este capítulo cambia de nombre."],
+ q:["There is no return. But this is not a loss.","No hay regreso. Pero esto no es pérdida."],f:j=>km(18000+(j>>4)*96)}];
+const VO=[["Lira",1,["Commander. Slow, cold metal.","Comandante. Metal lento y frío."],[8,12,15,10]],["Cael",2,["Exobiologist. A liquid bass.","Exobiólogo. Un bajo líquido."],[3,10,7,5]],["Marek",3,["Pilot. One clean sonar ping.","Piloto. Un pulso limpio de sónar."],[15,22,12]],["Ari",4,["Engineer. Struck iron that rings on.","Ingeniera. Hierro golpeado que resuena."],[5,12,8,17]],["SIREN",5,["The ship. A voice that slides.","La nave. Una voz que se desliza."],[12,17,14]],["Nyx",6,["The drone. Broken, and it repeats itself.","El dron. Roto, y se repite."],[19,10]]];
+const CT=[["PRESETS",["Choose the chapter","Elige el capítulo"]],["KNOB 4",["Move through the chapter, as you just did by scrolling","Avanza por el capítulo, como acabas de hacer al bajar"]],["KNOB 3",["The anomaly: how strange it gets","La anomalía: cuánto se tuerce todo"]],["ALGORITHM",["Scene, close view or sound map","Escena, plano cercano o mapa sonoro"]],["FX",["The space around it. Hold it for the wind and water","El espacio. Mantenlo pulsado para el viento y el agua"]],["REC",["The world brings back your phrases more often","El mundo te devuelve tus frases más a menudo"]],["GLO",["Sleep timer","Temporizador para dormir"]]];
+const ST=[["Save what you have made on your FM‑1. VASSEL can overwrite what other firmwares saved.","Guarda lo que hayas hecho en tu FM‑1. VASSEL puede escribir encima de lo que guardaron otros firmwares."],["Open the installer in Chrome or Edge on a computer.","Abre el instalador en Chrome o Edge, en un ordenador."],["Connect the FM‑1 by USB, press Install and allow MIDI.","Conecta el FM‑1 por USB, pulsa Install y permite el MIDI."],["Leave the cable in until it says Done.","No desconectes el cable hasta que ponga Done."]];
+const km=v=>v.toLocaleString("en-US").replace(/,/g," ")+" KM";
+let L=0;try{L=localStorage.vassel==="es"||(!localStorage.vassel&&/^es/.test(navigator.language))?1:0}catch{}
+
+/* build */
+$("arts").innerHTML=CH.map((c,i)=>`<div class="art${c.day?" day":""}" id="a${i}"><div class="pan"><picture><source media="(max-width:860px),(max-aspect-ratio:1/1)" data-s="art/${c.a}-m.webp"><img data-s="art/${c.a}.webp" alt=""></picture></div></div>`).join("");
+$("txt").innerHTML=CH.map((c,i)=>`<article class="ch" id="c${i}"><p class="where"></p><h2></h2><p class="b"></p><q></q></article>`).join("");
+$("scale").insertAdjacentHTML("beforeend",CH.map((c,i)=>`<a href="#" data-i="${i}" style="top:${(i+.5)/7*100}%"></a>`).join(""));
+$("voices").innerHTML=VO.map((v,i)=>`<li><button data-v="${i}" aria-pressed="false"><b>${v[0]}</b><span></span></button></li>`).join("");
+const sync=()=>{document.documentElement.lang=L?"es":"en";$("lng").textContent=L?"EN":"ES";$("lng").lang=L?"en":"es";$("lng").setAttribute("aria-label",L?"English":"Español");
+ document.querySelectorAll("[data-es]").forEach(n=>{n.dataset.en??=n.textContent;n.textContent=L?n.dataset.es:n.dataset.en});
+ CH.forEach((c,i)=>{const a=$("c"+i);a.children[0].textContent=c.w[L];a.children[1].textContent=(ren&&c.n2||c.n)[L];a.children[2].textContent=c.b[L];a.children[3].textContent=c.q[L]});
+ document.querySelectorAll(".scale a").forEach((a,i)=>a.textContent=(ren&&CH[i].n2||CH[i].n)[L]);
+ document.querySelectorAll("#voices span").forEach((s,i)=>s.textContent=VO[i][2][L]);
+ $("ctl").innerHTML=CT.map(c=>`<dt>${c[0]}</dt><dd>${c[1][L]}</dd>`).join("");$("steps").innerHTML=ST.map(s=>`<li><span>${s[L]}</span></li>`).join("");
+ $("map").href=L?"vassel-controles-es.pdf":"vassel-controls.pdf";cur>=0&&($("mark").children[0].textContent=CH[cur].l[L]);e&&e.lang(L?0:1)};
+let ren=false,cur=-1,e=null,ctx=null,live=false,blk=0,jp=400;
+$("lng").onclick=()=>{L^=1;try{localStorage.vassel=L?"es":"en"}catch{}sync()};
+
+/* the scroll is Knob 4 */
+const way=$("way"),stage=$("stage");let seen=false;
+const load=i=>{const a=$("a"+i);if(!a||a.dataset.ok)return;a.dataset.ok=1;const s=a.querySelector("source"),m=a.querySelector("img");s.srcset=s.dataset.s;m.src=m.dataset.s};
+const read=()=>{const r=way.getBoundingClientRect(),H=stage.clientHeight,W=stage.clientWidth,x=Math.min(.99999,Math.max(0,-r.top/(r.height-H)))*7,i=x|0,p=x-i;
+ $("bar").classList.toggle("in",scrollY>innerHeight*.7);seen=r.top<H&&r.bottom>0;
+ if(scrollY>40){load(i);load(i+1)}
+ if(i!==cur){if(cur>=0){$("a"+cur).classList.remove("on");$("c"+cur).classList.remove("on");document.querySelector(`.scale a[data-i="${cur}"]`).removeAttribute("aria-current")}cur=i;load(i);$("a"+i).classList.add("on");$("c"+i).classList.add("on");document.querySelector(`.scale a[data-i="${i}"]`).setAttribute("aria-current","true");
+  $("mark").children[0].textContent=CH[i].l[L];stage.classList.toggle("day-on",!!CH[i].day);$("note").style.visibility=i?"hidden":"visible"}
+ jp=400+Math.round(p*64000);$("mark").children[1].textContent=CH[i].f(jp);$("mark").style.top=x/7*100+"%";
+ const wide=W>860&&W>H,h=wide?Math.max(H,W/CH[i].r):H,pan=$("a"+i).firstElementChild;pan.style.height=h+"px";pan.style.transform=rm?"":`translateY(${-(h-H)*p}px)`;
+ if(e){e.go(i);if(e.get(9)===i)e.jp(i===2?jp+21000&65535:jp)}};
+let q=0;const ask=()=>{q||=requestAnimationFrame(()=>{q=0;read()})};addEventListener("scroll",ask,{passive:true});
+const toCh=i=>{const r=way.getBoundingClientRect();scrollTo({top:scrollY+r.top+(r.height-stage.clientHeight)*(i+.06)/7,behavior:rm?"auto":"smooth"})};
+$("scale").onclick=v=>{const a=v.target.closest("a");if(a){v.preventDefault();toCh(+a.dataset.i)}};
+const size=()=>{const W=innerWidth,H=innerHeight,d=devicePixelRatio||1,small=W<=860||W<=H;let t=small?Math.min(W*.46,H*.27):Math.min(W*.27,H*.42),n=Math.round(t*d/240)*240/d,ok=n&&Math.abs(n-t)<t*.16;t=ok?n:Math.round(t);const c=$("scr").style;c.width=c.height=t+"px";c.imageRendering=ok?"pixelated":"auto";read()};
+addEventListener("resize",size);
+
+/* the firmware */
+const start=async()=>{if(!e)return;if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)({sampleRate:44100});const p=ctx.createScriptProcessor(2048,0,2);
+ p.onaudioprocess=v=>{const l=v.outputBuffer.getChannelData(0),r=v.outputBuffer.getChannelData(1);for(let i=0;i<2048;i+=256){if(blk++%4===0)e.tick();const a=new Float32Array(e.memory.buffer,e.audio(),512);for(let j=0;j<256;j++){l[i+j]=a[2*j];r[i+j]=a[2*j+1]}}};p.connect(ctx.destination);window._p=p}
+ await ctx.resume();live=true;$("snd").setAttribute("aria-pressed","true")};
+const stop=async()=>{live=false;$("snd").setAttribute("aria-pressed","false");await ctx.suspend()};
+$("snd").onclick=()=>live?stop():start();
+$("go").onclick=()=>{start();toCh(0)};
+const key=k=>{e.wake()||e.key(k);if(!ren&&e.ren()){ren=true;sync()}};
+$("scr").onclick=async v=>{if(!e)return;if(!live)await start();const r=v.target.getBoundingClientRect();key(Math.min(26,Math.max(0,((v.clientX-r.left)/r.width*14|0)+((v.clientY-r.top)/r.height<.5?12:0))))};
+let tv=[];$("voices").onclick=async v=>{const b=v.target.closest("button");if(!b||!e)return;await start();tv.forEach(clearTimeout);tv=[];document.querySelectorAll("#voices button").forEach(x=>x.setAttribute("aria-pressed",x===b));const o=VO[b.dataset.v];e.voice(o[1]);let t=0;o[3].forEach(k=>{tv.push(setTimeout(()=>key(k),t));t+=380+Math.random()*420});tv.push(setTimeout(()=>{e.voice(0);b.setAttribute("aria-pressed","false")},t+900))};
+sync();size();
+fetch("engine.wasm").then(r=>r.arrayBuffer()).then(b=>WebAssembly.instantiate(b,{})).then(m=>{e=m.instance.exports;e.init(0,(Math.random()*90000|0)+1);e.lang(L?0:1);read();
+ const g=$("scr").getContext("2d"),im=g.createImageData(240,240);let last=0,own=0;
+ const f=t=>{requestAnimationFrame(f);if(t-last<48)return;const dt=Math.min(200,t-last);last=t;if(!live){if(!seen)return;own+=dt/23.2;while(own>=1){e.tick();own--}}if(!seen)return;e.get(9)===cur&&e.jp(cur===2?jp+21000&65535:jp);if(e.get(0)!==cur)e.go(cur);im.data.set(new Uint8ClampedArray(e.memory.buffer,e.draw(),230400));g.putImageData(im,0,0)};requestAnimationFrame(f)}).catch(()=>{$("note").textContent=L?"Este navegador no puede ejecutar el firmware aquí.":"This browser can't run the firmware here."});
+</script>
+</body></html>

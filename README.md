@@ -42,8 +42,8 @@ RETURN? opens at the bottom of ABYSS. Play 24 notes or more along the way and it
 
 ## Licence and credits
 
-The code, with the lines of text it shows, is [MPL-2.0](LICENSE). The wider VASSEL story, its characters, name and logo belong to David Sánchez de Mingo and are not part of that licence. A changed version needs a name of its own.
+The code, with the lines of text it shows, is [MPL-2.0](LICENSE). The wider VASSEL story, its characters, name and logo belong to David Sánchez de Mingo and are not part of that licence. The same goes for the illustrations in `docs/art`. A changed version needs a name of its own.
 
-Built on [fm1-base](https://github.com/charlesvestal/fm1-base) by Charles Vestal and [felucca-bsp](https://github.com/hugelton/felucca-bsp) by Leo Kuroshita (Hügelton Instruments); see `base/CREDITS.md` and `base/NOTICE`. Lettering: Share Tech by Carrois Apostrophe ([OFL](docs/fonts/OFL.txt)).
+Built on [fm1-base](https://github.com/charlesvestal/fm1-base) by Charles Vestal and [felucca-bsp](https://github.com/hugelton/felucca-bsp) by Leo Kuroshita (Hügelton Instruments); see `base/CREDITS.md` and `base/NOTICE`. Lettering: Share Tech by Carrois Apostrophe ([OFL](docs/fonts/OFL.txt)); on the website, [osifont](https://github.com/hikikomori82/osifont) (GPL with font exception).
 
 Unofficial firmware, without warranty. Not affiliated with M-VAVE.
