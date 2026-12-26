@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Play VASSEL</title>
+<meta name="description" content="The VASSEL firmware for the M-VAVE FM-1, playable in the browser with the synth's own panel.">
+<meta name="theme-color" content="#003457"><link rel="icon" href="@@A@@icon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:osifont;src:url(@@F@@) format("woff2");font-display:swap}
+:root{color-scheme:dark;--paper:#f5f7fa;--aqua:#5fd3da;--sun:#f6d400;--key:#1b2530;--ink:#0b1a2c;--gut:clamp(14px,2.6vw,44px);--rule:#f5f7fad9;--c1:clamp(200px,24vw,390px)}
+*{box-sizing:border-box}
+html{background:#003457}
+body{margin:0;color:var(--paper);font:19px/1.45 osifont,"DIN Alternate",sans-serif;overflow-x:clip;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#00264059,#00264059),url(@@A@@chart.webp) 50% 50%/cover}
+h1,h2,p,ol{margin:0;padding:0;font-weight:400}
+a{color:inherit;text-underline-offset:.2em}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+svg,img,canvas{display:block}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+
+/* the ruled sheet of the mission's files: thin lines, a node where they cross */
+.row{position:relative;display:grid;grid-template-columns:var(--c1) minmax(0,1fr) var(--c1)}
+.cell{position:relative;padding:18px var(--gut)}
+.cell+.cell{border-left:1px solid var(--rule)}
+.head{border-bottom:1px solid var(--rule)}
+.file{border-top:1px solid var(--rule);background:#001f36b8}
+.cell+.cell::after{content:"";position:absolute;left:-8px;width:15px;height:15px;border-radius:50%;background:var(--paper)}
+.head .cell+.cell::after{bottom:-8px}.file .cell+.cell::after{top:-8px}
+.head .cell{display:flex;align-items:center;min-height:86px}
+.head .cell:nth-child(2){justify-content:center;text-align:center}
+.head .cell:nth-child(3){justify-content:flex-end;gap:20px}
+.head svg{width:min(100%,250px);height:auto}
+.head h1{font-size:21px;line-height:1.3;text-wrap:balance}
+.head button{min-height:46px;font-size:18px}
+#snd{padding:0 18px;border:2px solid var(--sun);color:var(--sun)}
+#snd[aria-pressed=true]{background:var(--sun);color:#1b1a00}
+
+/* the synth: the panel of the control map, in its own units */
+.desk{padding:clamp(14px,2.6vh,30px) var(--gut)}
+.box{container-type:inline-size;width:min(100%,max(980px,(100svh - 150px)*1.8),1560px);margin:auto}
+#syn{--u:calc(100cqw/1480);background:linear-gradient(#f0f3f6,#dfe4ea);color:var(--ink);border-radius:calc(26*var(--u));padding:calc(34*var(--u));display:grid;gap:calc(28*var(--u));box-shadow:inset 0 2px 0 #fff,inset 0 -5px 0 #0000001f,0 26px 60px #00101e99;user-select:none;-webkit-user-select:none}
+.top{display:grid;grid-template-columns:calc(290*var(--u)) calc(292*var(--u)) minmax(0,1fr);gap:calc(26*var(--u))}
+.lft{display:flex;flex-direction:column;justify-content:space-between;gap:calc(16*var(--u))}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:calc(20*var(--u)) calc(10*var(--u))}
+.rgt{display:flex;flex-direction:column;justify-content:space-between;gap:calc(22*var(--u))}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(10*var(--u))}
+.btns{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:calc(8*var(--u))}
+.k{text-align:center;display:flex;flex-direction:column;align-items:center}
+.k i{display:block;position:relative;width:calc(82*var(--u));height:calc(82*var(--u));border-radius:50%;background:radial-gradient(circle at 40% 30%,#33475b,var(--key) 60%);box-shadow:inset 0 0 0 calc(4*var(--u)) #0d141c,0 calc(5*var(--u)) calc(9*var(--u)) #0005;margin-bottom:calc(9*var(--u));cursor:grab;touch-action:none}
+.k i:active{cursor:grabbing}
+.k i::after{content:"";position:absolute;left:50%;top:9%;width:5%;height:26%;margin-left:-2.5%;background:var(--aqua);transform-origin:50% 157%;transform:rotate(var(--r,0deg))}
+.k b,.bt b{font-weight:400;font-size:calc(24*var(--u));line-height:1.1}
+.k span,.bt span{font-size:calc(18.5*var(--u));line-height:1.2}
+.k span{color:#2c3a4c;margin-top:calc(4*var(--u))}
+.bt{position:relative;background:var(--key);color:var(--paper);border-radius:calc(10*var(--u));padding:calc(13*var(--u)) calc(9*var(--u)) calc(11*var(--u));min-height:calc(172*var(--u));display:flex;flex-direction:column;align-items:center;gap:calc(6*var(--u));text-align:center;box-shadow:0 calc(3*var(--u)) 0 #0000004d;touch-action:manipulation;-webkit-touch-callout:none}
+.bt.oct{min-height:calc(84*var(--u))}
+.bt b{color:var(--aqua)}
+.bt em{font-style:normal;font-size:calc(17.5*var(--u));line-height:1.15;background:var(--sun);color:#051d3c;border-radius:calc(5*var(--u));padding:calc(5*var(--u)) calc(4*var(--u));margin-top:auto;width:100%}
+.bt:hover{background:#263646}.bt:active{transform:translateY(calc(2*var(--u)));box-shadow:none}
+.bt[aria-pressed=true]{background:var(--aqua);color:#051d3c}.bt[aria-pressed=true] b{color:#051d3c}
+.mid{display:flex;flex-direction:column;gap:calc(14*var(--u))}
+.glass{background:#02060b;border-radius:calc(18*var(--u));padding:calc(16*var(--u));box-shadow:inset 0 0 0 2px #0008}
+#c{width:100%;aspect-ratio:1;image-rendering:pixelated}
+#say{font-size:calc(20*var(--u));line-height:1.32;min-height:calc(106*var(--u))}
+#say b{font-weight:400;color:#00617a}
+#keys{position:relative;height:calc(150*var(--u));touch-action:none}
+#keys button{position:absolute;left:calc(var(--x)*1%);width:4.82%;border-radius:99px;touch-action:none}
+#keys .w{top:42%;height:56%;background:#fff;box-shadow:inset 0 0 0 max(1.5px,calc(2*var(--u))) #7b8797}
+#keys .b{top:1%;height:34%;background:var(--key)}
+#keys .on{background:var(--aqua)!important}
+/* smaller screens: names on the panel, the rest in the line under the screen */
+@container (max-width:1040px){.k span,.bt span,.bt em{display:none}.bt,.bt.oct{min-height:calc(110*var(--u));justify-content:center}.k b,.bt b{font-size:max(15px,calc(27*var(--u)))}.bt.h::after{content:"";position:absolute;right:8%;top:10%;width:9px;height:9px;border-radius:50%;background:var(--sun)}#say{font-size:max(16px,calc(22*var(--u)))}.lft{justify-content:space-around}.rgt{justify-content:space-around}}
+@container (max-width:680px){#syn{--u:.62px;border-radius:16px;padding:14px;gap:16px}.top{grid-template-columns:minmax(0,1fr);gap:16px}.mid{order:-1;display:grid;grid-template-columns:54% minmax(0,1fr);gap:12px}.glass{padding:7px;border-radius:10px}#say{min-height:0;font-size:16px}
+ .rgt{order:0;gap:16px}.lft{order:1;gap:14px}.g2{grid-template-columns:repeat(4,minmax(0,1fr))}.k i{width:56px;height:56px}.k b{font-size:15px}.btns{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.bt,.bt.oct{min-height:50px;border-radius:7px}.bt b{font-size:17px}.lft .g2:last-child{grid-template-columns:1fr 1fr;gap:7px}
+ #keys{height:236px}#keys button{left:calc(var(--y)*1%);width:11%}#keys .w{height:25%}#keys .b{height:17%}#keys .r0.b{top:0}#keys .r0.w{top:20%}#keys .r1.b{top:52%}#keys .r1.w{top:73%}}
+
+/* the chapter's file */
+.file .cell{padding-top:26px;padding-bottom:30px}
+.pic{height:100%;min-height:270px;position:relative;margin:0;overflow:hidden}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#fw{color:var(--sun);font-size:18px}
+#fn{font-size:clamp(38px,3.7vw,62px);line-height:1.05;margin:2px 0 12px}
+#ft{max-width:34em;font-size:20px}
+#fq{margin-top:14px;color:var(--aqua);max-width:32em}
+#list{list-style:none}
+#list button{display:block;width:100%;text-align:left;padding:7px 0;min-height:38px;font-size:19px;line-height:1.25;opacity:.8}
+#list button:hover{opacity:1}
+#list [aria-current]{opacity:1;color:var(--sun)}
+.links{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:22px}.links a{padding:8px 0}
+@media (max-width:900px){:root{--c1:auto}
+ .head{grid-template-columns:minmax(0,1fr) auto}.head .cell:nth-child(2){display:none}.head .cell{min-height:70px;padding:10px var(--gut)}.head svg{width:130px}
+ .file{grid-template-columns:minmax(0,1fr)}.file .cell+.cell{border-left:0;border-top:1px solid var(--rule)}.file .cell+.cell::after{left:50%;margin-left:-8px}.pic{min-height:0;height:46vw}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="wm" viewBox="5 4 737 111"><path d="@@WORD@@"/></symbol></svg>
+<header class="row head">
+ <div class="cell"><a href="@@HOME@@" aria-label="VASSEL, back to the main page"><svg viewBox="0 0 737 111" fill="currentColor"><use href="#wm" width="737" height="111"/></svg></a></div>
+ <div class="cell"><h1 data-es="El firmware de verdad, en el panel del FM‑1">The real firmware, on the FM‑1's own panel</h1></div>
+ <div class="cell"><button id="lng"></button><button id="snd" aria-pressed="false" data-es="Sonido">Sound</button></div>
+</header>
+<main>
+<section class="desk"><div class="box"><div id="syn" role="group" aria-label="FM-1">
+ <div class="top">
+  <div class="lft"><div class="g2" id="kA"></div><div class="g2" id="bA"></div></div>
+  <div class="mid"><div class="glass"><canvas id="c" width="240" height="240" role="img" aria-label="The synth's screen"></canvas></div><p id="say" role="status"></p></div>
+  <div class="rgt"><div class="g4" id="kB"></div><div class="btns" id="bB"></div></div>
+ </div>
+ <div id="keys" role="group" aria-label="Keys"></div>
+</div></div></section>
+<section class="row file">
+ <div class="cell"><figure class="pic"><img id="fp" alt=""></figure></div>
+ <div class="cell"><p id="fw"></p><h2 id="fn"></h2><p id="ft"></p><p id="fq"></p></div>
+ <div class="cell"><ol id="list"></ol><div class="links"><a id="map" href="@@DOC@@vassel-controls.pdf" data-es="Mapa de controles">Control map</a><a href="@@DOC@@install/" data-es="Instalar">Install</a></div></div>
+</section>
+</main>
+<script>
+"use strict";{
+const $=i=>document.getElementById(i),ART=@@ART@@;
+const CH=[
+{a:"cryo",o:"72% 8%",w:["Cryo-7 base","Base Cryo-7"],n:["CRYO-7","CRYO-7"],t:["The ice base. Struck glass, long cracks, 142 Hz in the walls. Ari listens to the corridor.","La base de hielo. Cristal golpeado, grietas largas, 142 Hz en las paredes. Ari escucha el pasillo."],q:["The recorder switches itself on.","La grabadora se enciende sola."]},
+{a:"drift",o:"70% 50%",w:["Sector 34-Epsilon","Sector 34-Épsilon"],n:["DRIFT","DERIVA"],t:["Adrift near the planet. A low hollow drone, and a radio looking for someone.","A la deriva cerca del planeta. Un zumbido grave y hueco, y una radio que busca a alguien."],q:["The threshold is not distance. It is decision.","El umbral no es distancia. Es decisión."]},
+{a:"nave",o:"0% 39%",w:["Sonic hull","Casco sónico"],n:["VASSEL_01","VASSEL_01"],t:["Close and warm. Soft piano, old reeds, the hum of the hull, and the crew going about their day.","Cercano y cálido. Piano suave, lengüetas viejas, el zumbido del casco, y la tripulación en su día a día."],q:["They all dream the same dream.","Todos sueñan lo mismo."]},
+{a:"surface",o:"50% 45%",w:["Threshold","Umbral"],n:["SURFACE","SUPERFICIE"],t:["The ship comes down over the sea. Waves, a far horn, wide strings, and the water starts to write.","La nave baja sobre el mar. Olas, una bocina lejana, cuerdas anchas, y el agua empieza a escribir."],q:["The sea does not turn. It sighs.","El mar no gira. Suspira."]},
+{a:"abyss",o:"50% 35%",w:["Epicentral fault","Falla epicentral"],n:["ABYSS","ABISMO"],t:["Under water. Everything muffled: bubbles, something very large that calls, and your own phrases returned changed.","Bajo el agua. Todo suena apagado: burbujas, algo muy grande que llama, y tus propias frases, devueltas y cambiadas."],q:["The ocean remembers more than it holds.","El océano recuerda más de lo que contiene."]},
+{a:"siren",o:"50% 62%",w:["Core","Núcleo"],n:["SIREN","SIREN"],t:["Inside her. Only mouths: syllables without words, whispers, and a scale that never settles.","Dentro de ella. Solo bocas: sílabas sin palabras, susurros, y una escala que nunca se asienta."],q:["I am ship. I am voice. I am fall.","Soy nave. Soy voz. Soy caída."]},
+{a:"return",o:"50% 40%",w:["Open channel","Canal abierto"],n:["RETURN?","¿RETORNO?"],t:["Closed until you reach the bottom of ABYSS. It is made of what was played before, and it ends one of two ways.","Cerrado hasta que toques fondo en ABISMO. Está hecho de lo que se tocó antes, y termina de una de dos maneras."],q:["There is no return. But this is not a loss.","No hay regreso. Pero esto no es pérdida."]}];
+/* the panel, in the order of the control map. [name, press, hold] */
+const KA=[[-1,"MASTER",["volume","volumen"]],[5,"SELECT",["how busy, 0 to 5","actividad, de 0 a 5"]],[0,"PRESETS",["change chapter","cambia el capítulo"]],[6,"ALGORITHM",["change view","cambia la vista"]]];
+const KB=[[1,"KNOB 1",["music level","nivel de la música"]],[2,"KNOB 2",["small sounds level","nivel de los sonidos pequeños"]],[3,"KNOB 3",["anomaly, 6 levels: how strange it gets","anomalía, 6 niveles: cuánto se tuerce"]],[4,"KNOB 4",["the journey: move through the chapter","el viaje: avanza por el capítulo"]]];
+let e=null,ctx=null,vol=null,live=false,blk=0,L=0,mv=80,cw=-1;
+const M=i=>()=>e.mode(i),L_=i=>()=>e.modes()>>i&1;
+const OC=[["OCT−",["keys lower","teclas más graves"],0,()=>e.oct(-1),0,()=>e.get(8)<0],["OCT+",["keys higher","teclas más agudas"],0,()=>e.oct(1),0,()=>e.get(8)>0]];
+const BT=[["FX",["the space around it","el espacio alrededor"],["the air: off, soft, full","el aire: no, suave, pleno"],M(3),M(9)],["SEL",["notes or chords for the keys","notas o acordes en las teclas"],0,M(0)],["ENV",["length of your notes","duración de tus notas"],0,M(2)],["LFO",["how deep it breathes","cuánto respira"],0,M(4)],["EDIT",["whose voice you play","con qué voz tocas"],0,M(1)],["GLO",["sleep timer","temporizador para dormir"],0,M(8),0,L_(8)],
+["HOME",["status, then log","estado y bitácora"],["English or Spanish","inglés o español"],M(13),M(14)],["SAVE",["wake up here next time, with its memories","despierta aquí la próxima vez, con sus recuerdos"],0,()=>save()],["ARP",["your keys keep playing","tus teclas siguen sonando"],0,M(5),0,L_(5)],["SEQ",["story from the start, or off","la historia desde el principio, o no"],["story from here","la historia desde aquí"],M(7),M(12),L_(7)],["PLAY",["start, or fade to silence","empieza, o se apaga despacio"],["stay at this point","quédate en este punto"],M(10),M(11),()=>e.get(7)],["REC",["it brings back your phrases more","te devuelve más tus frases"],0,M(6),0,L_(6)]];
+const ALL=[...OC,...BT];
+$("kA").innerHTML=KA.map(k=>kn(k)).join("");$("kB").innerHTML=KB.map(k=>kn(k)).join("");
+function kn(k){return`<div class="k"><i data-i="${k[0]}" tabindex="0" role="spinbutton" aria-label="${k[1]}"></i><b>${k[1]}</b><span></span></div>`}
+const bh=(b,i)=>`<button class="bt${i<2?" oct":""}${b[2]?" h":""}" data-b="${i}"><b>${b[0]}</b><span></span>${b[2]?"<em></em>":""}</button>`;
+$("bA").innerHTML=OC.map((b,i)=>bh(b,i)).join("");$("bB").innerHTML=BT.map((b,i)=>bh(b,i+2)).join("");
+{const bl=[1,3,6,8,10],ns="C C♯ D D♯ E F F♯ G G♯ A A♯ B".split(" ");let w=0,h="";for(let k=0;k<27;k++){const n=(53+k)%12,b=bl.includes(n),x=b?(54+88.27*(w-1))/14.12:(10+88.27*w)/14.12,r=w>(b?8:7)?1:0,q=w-r*8;
+ h+=`<button class="${b?"b":"w"} r${r}" data-k="${k}" aria-label="${ns[n]}" style="--x:${x.toFixed(2)};--y:${(b?Math.min(89,q*12.6-6.3):q*12.6).toFixed(2)}"></button>`;if(!b)w++}$("keys").innerHTML=h}
+$("list").innerHTML=CH.map((c,i)=>`<li><button data-w="${i}"></button></li>`).join("");
+const tip=(n,a,b)=>{const s=$("say");s.textContent="";const x=document.createElement("b");x.textContent=n+" ";s.append(x,a[L]+(b?(L?". Mantenlo pulsado: ":". Hold it: ")+b[L]:"")+".")};
+const hello=()=>$("say").textContent=matchMedia("(pointer:coarse)").matches?(L?"Arrastra un knob, o toca sus lados. Los botones con un punto amarillo hacen algo más si los mantienes pulsados.":"Drag a knob, or tap its sides. Buttons with a yellow dot do one more thing when you hold them."):L?"Arrastra un knob, o toca sus lados. En un ordenador, las letras de A a L y de W a P tocan las teclas.":"Drag a knob, or tap its sides. On a computer, the letters A to L and W to P play the keys.";
+const file=()=>{const c=CH[cw<0?0:cw];$("fw").textContent=c.w[L];$("fn").textContent=c.n[L];$("ft").textContent=c.t[L];$("fq").textContent=c.q[L];const u=ART[c.a]||ART._+c.a+"-m.webp";if($("fp").getAttribute("src")!==u)$("fp").src=u;$("fp").style.objectPosition=c.o;document.querySelectorAll("#list button").forEach((b,i)=>{b.textContent=i+1+" "+CH[i].n[L];i===cw?b.setAttribute("aria-current","true"):b.removeAttribute("aria-current")})};
+const lang=l=>{L=l;try{localStorage.vassel=l?"es":"en"}catch{}document.documentElement.lang=l?"es":"en";$("lng").textContent=l?"EN":"ES";$("lng").lang=l?"en":"es";$("lng").setAttribute("aria-label",l?"English":"Español");
+ document.querySelectorAll("[data-es]").forEach(n=>{n.dataset.en??=n.textContent;n.textContent=l?n.dataset.es:n.dataset.en});$("map").href="@@DOC@@"+(l?"vassel-controles-es.pdf":"vassel-controls.pdf");
+ [...KA,...KB].forEach(k=>document.querySelector(`[data-i="${k[0]}"]`).parentNode.lastChild.textContent=k[2][l]);
+ ALL.forEach((b,i)=>{const n=document.querySelector(`[data-b="${i}"]`);n.children[1].textContent=b[1][l];if(b[2])n.children[2].textContent=b[2][l]});hello();file()};
+$("lng").onclick=()=>{lang(L^1);e&&e.lang(L?0:1)};
+
+/* sound */
+const start=async()=>{if(!e||live)return;try{if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)({sampleRate:44100});vol=ctx.createGain();vol.gain.value=mv/80;vol.connect(ctx.destination);const p=ctx.createScriptProcessor(2048,0,2);
+ p.onaudioprocess=v=>{const l=v.outputBuffer.getChannelData(0),r=v.outputBuffer.getChannelData(1);for(let i=0;i<2048;i+=256){if(blk++%4===0)e.tick();const a=new Float32Array(e.memory.buffer,e.audio(),512);for(let j=0;j<256;j++){l[i+j]=a[2*j];r[i+j]=a[2*j+1]}}};p.connect(vol);window._p=p}
+ live=true;await ctx.resume();$("snd").setAttribute("aria-pressed","true")}catch{live=false;$("say").textContent=L?"Este navegador no pudo iniciar el sonido.":"This browser could not start the sound."}};
+$("snd").onclick=async()=>{if(!live)return start();live=false;$("snd").setAttribute("aria-pressed","false");await ctx.suspend()};
+
+/* knobs: drag, wheel, arrows, or a tap on one side */
+const rot={};const turn=(i,d)=>{if(!e)return;const n=document.querySelector(`[data-i="${i}"]`);
+ if(i<0){mv=Math.min(100,Math.max(0,mv+d*4));if(vol)vol.gain.setTargetAtTime(mv/80,ctx.currentTime,.03);n.setAttribute("aria-valuenow",mv);n.style.setProperty("--r",(mv-50)*2.7+"deg");tip("MASTER",[`volume ${mv}`,`volumen ${mv}`]);return}
+ const k=[...KA,...KB].find(k=>k[0]===i);tip(k[1],k[2]);if(e.wake())return;e.enc(i,d);rot[i]=(rot[i]||0)+d*24;n.style.setProperty("--r",rot[i]+"deg");n.setAttribute("aria-valuenow",e.get(i))};
+document.querySelectorAll(".k i").forEach(n=>{const i=+n.dataset.i,s0=i===0||i===6||i===3||i===5?40:12;let y=null,acc=0,far=0,wh=0;
+ n.onpointerdown=v=>{y=v.clientY-v.clientX;acc=far=0;n.setPointerCapture(v.pointerId);start()};
+ n.onpointermove=v=>{if(y===null)return;const q=v.clientY-v.clientX,d=y-q;acc+=d;far+=Math.abs(d);y=q;while(Math.abs(acc)>=s0){const g=Math.sign(acc);turn(i,g);acc-=g*s0}};
+ n.onpointerup=v=>{if(y!==null&&far<6){const r=n.getBoundingClientRect();turn(i,v.clientX<r.left+r.width/2?-1:1)}y=null};n.onpointercancel=()=>y=null;
+ n.addEventListener("wheel",v=>{v.preventDefault();wh+=v.deltaY;const s=s0>12?100:40;if(Math.abs(wh)>=s){turn(i,wh<0?1:-1);wh=0}},{passive:false});
+ n.onkeydown=v=>{const d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[v.key];if(d){v.preventDefault();start();turn(i,d)}}});
+/* buttons: some do a second thing when held */
+let lt=0,did=false,was=false;
+document.querySelectorAll(".bt").forEach(n=>{const b=ALL[n.dataset.b];
+ const go=f=>{if(!e)return;if(!e.wake())f();lamps()};
+ n.onpointerdown=()=>{did=false;was=live;start();clearTimeout(lt);if(b[4])lt=setTimeout(()=>{did=true;tip(b[0],b[2]);go(b[4])},600)};
+ n.onpointerup=n.onpointerleave=n.onpointercancel=()=>clearTimeout(lt);n.oncontextmenu=v=>v.preventDefault();
+ n.onkeydown=()=>{was=live;did=false};
+ n.onclick=()=>{if(did){did=false;return}tip(b[0],b[1],b[2]);if(!was){was=true;start();if(b[0]==="PLAY")return}go(b[3])}});
+const lamps=()=>ALL.forEach((b,i)=>{if(b[5])document.querySelector(`[data-b="${i}"]`).setAttribute("aria-pressed",!!b[5]())});
+/* keys */
+const down=new Set();const mask=()=>{let m=0;down.forEach(k=>m|=1<<k);e.keys(m)};
+const on=k=>{if(!e||down.has(k))return;start();down.add(k);document.querySelector(`[data-k="${k}"]`).classList.add("on");if(!e.wake()){mask();e.key(k)}},off=k=>{if(!down.delete(k))return;document.querySelector(`[data-k="${k}"]`).classList.remove("on");e&&mask()};
+const at=v=>{const n=document.elementFromPoint(v.clientX,v.clientY)?.closest("#keys button");return n?+n.dataset.k:-1},fin=new Map(),KY=$("keys");
+KY.onpointerdown=v=>{v.preventDefault();const k=at(v);KY.setPointerCapture(v.pointerId);fin.set(v.pointerId,k);if(k>=0)on(k)};
+KY.onpointermove=v=>{if(!fin.has(v.pointerId))return;const k=at(v),o=fin.get(v.pointerId);if(k===o||k<0)return;off(o);fin.set(v.pointerId,k);on(k)};
+KY.onpointerup=KY.onpointercancel=v=>{off(fin.get(v.pointerId));fin.delete(v.pointerId)};
+KY.onkeydown=v=>{if((v.key==="Enter"||v.key===" ")&&!v.repeat){v.preventDefault();on(+v.target.dataset.k)}};KY.onkeyup=v=>{if(v.key==="Enter"||v.key===" ")off(+v.target.dataset.k)};
+const PC={KeyA:0,KeyW:1,KeyS:2,KeyE:3,KeyD:4,KeyR:5,KeyF:6,KeyG:7,KeyY:8,KeyH:9,KeyU:10,KeyJ:11,KeyK:12,KeyO:13,KeyL:14,KeyP:15};
+addEventListener("keydown",v=>{if(v.code in PC&&!v.repeat&&!v.ctrlKey&&!v.metaKey&&!v.altKey){on(PC[v.code])}});addEventListener("keyup",v=>{if(v.code in PC)off(PC[v.code])});addEventListener("blur",()=>[...down].forEach(off));
+$("list").onclick=v=>{const b=v.target.closest("button");if(b&&e){start();e.wake()||e.to(+b.dataset.w)}};
+/* SAVE keeps the place and its memories in this browser */
+const save=()=>{e.save();const u=new Uint8Array(e.memory.buffer,e.savp(),e.savn());try{localStorage.vasselSave=btoa(String.fromCharCode(...u))}catch{$("say").textContent=L?"Este navegador no permite guardar.":"This browser does not allow saving."}};
+const back=()=>{try{const s=localStorage.vasselSave;if(!s)return 0;const u=Uint8Array.from(atob(s),c=>c.charCodeAt(0));if(u.length!==e.savn())return 0;new Uint8Array(e.memory.buffer,e.savp(),u.length).set(u);return e.load((Math.random()*90000|0)+1)}catch{return 0}};
+{let l=0;try{l=localStorage.vassel==="es"||(!localStorage.vassel&&/^es/.test(navigator.language))?1:0}catch{}lang(l)}
+document.querySelector('[data-i="-1"]').style.setProperty("--r","81deg");
+@@LOAD@@.then(b=>WebAssembly.instantiate(b,{})).then(m=>{e=m.instance.exports;if(!back())e.init(0,(Math.random()*90000|0)+1);e.lang(L?0:1);
+ const g=$("c").getContext("2d"),im=g.createImageData(240,240);let last=0,own=0;
+ const f=t=>{requestAnimationFrame(f);if(t-last<48)return;const dt=Math.min(200,t-last);last=t;if(!live){own+=dt/23.2;while(own>=1){e.tick();own--}}im.data.set(new Uint8ClampedArray(e.memory.buffer,e.draw(),230400));g.putImageData(im,0,0);lamps();if(e.get(0)!==cw){cw=e.get(0);file()}if((e.en()?0:1)!==L)lang(e.en()?0:1)};requestAnimationFrame(f)}).catch(()=>{$("say").textContent=L?"Este navegador no puede ejecutar el firmware.":"This browser can't run the firmware."});
+}</script></body></html>
