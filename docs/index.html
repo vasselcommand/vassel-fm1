@@ -95,11 +95,56 @@ h2.big{font-size:clamp(40px,4.7vw,76px);line-height:1.16;text-wrap:balance}
 .crew li button{display:grid;grid-template-columns:5.2em 1fr;gap:2px 18px;align-items:baseline;width:100%;text-align:left;padding:13px 8px 13px 0;border-bottom:1px solid #62cfd955}
 .crew li b{font-weight:400;font-size:29px;line-height:1.1}
 .crew li span{color:var(--soft);line-height:1.35}
-.crew li button:hover,.crew li button[aria-pressed=true]{background:linear-gradient(90deg,#62cfd900,#62cfd926)}
-.crew li button[aria-pressed=true] b{color:var(--aqua)}
+.crew li button:hover{background:linear-gradient(90deg,#62cfd900,#62cfd926)}
+.crew li button:hover b{color:var(--sun)}
 .crew figure{margin:0;position:relative;min-height:760px}
 .crew figure img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
 .crew figure::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#00161e,#00161e00 24%)}
+
+/* the crew files, on the grid of the printed dossiers */
+html.lock{overflow:hidden}
+#file{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;color:var(--paper);background:#373e40 url(art/file-chart.webp) 50%/cover;overflow:auto;overscroll-behavior:contain}
+#file::backdrop{background:#000d14}
+#file .f{--l:#f5f7fad0;min-height:100%;display:grid;grid-template:auto 1fr auto/minmax(0,1.08fr) minmax(0,1.24fr) minmax(0,.98fr)}
+#file .f>*{position:relative;padding:clamp(20px,2.3vw,38px);border:0 solid var(--l)}
+#file .f>.r{border-right-width:1px}#file .f>.d{border-bottom-width:1px}
+#file .n::after{content:"";position:absolute;right:-9px;bottom:-9px;width:17px;height:17px;border-radius:50%;background:var(--paper);z-index:1}
+#file h2{font-size:clamp(40px,4.6vw,78px);line-height:1;color:var(--sun);white-space:nowrap;outline:0}
+#file h3{font-size:18px;line-height:1.3;color:var(--sun);margin-bottom:8px}
+#file .top{display:flex;align-items:center;justify-content:space-between;gap:20px}
+#file .top svg{width:min(62%,230px);height:auto}
+#file .id{font-size:20px;line-height:1.3;display:flex;flex-direction:column;justify-content:center}#file .id span{display:block;color:var(--sun)}
+#x{min-height:48px;padding:0 18px;border:2px solid var(--paper);font-size:18px}#x:hover{background:var(--paper);color:#24292b}
+#file .plate{--p:clamp(20px,2.3vw,38px);min-height:360px}
+#file .plate img{position:absolute;left:var(--p);top:var(--p);width:calc(100% - 2*var(--p));height:calc(100% - 2*var(--p));object-fit:cover;object-position:50% 20%;background:#c18f1f}
+#file.sw .plate img{animation:wipe .7s cubic-bezier(.2,.7,.2,1)}
+@keyframes wipe{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+#file dl{margin:0 0 26px;display:grid;grid-template-columns:auto 1fr;gap:4px 20px;font-size:clamp(19px,1.45vw,25px);line-height:1.35}
+#file dt{color:var(--sun)}#file dd{margin:0}
+#file .bio{font-size:clamp(20px,1.82vw,33px);line-height:1.42;max-width:27em}
+#file .side2{display:flex;flex-direction:column;gap:30px}
+#file .side2 p{font-size:clamp(19px,1.4vw,25px);line-height:1.42;max-width:24em}
+#file .side2 .say{font-size:clamp(23px,2vw,37px);line-height:1.26}
+#file .log h3{color:#7fdde6}
+#file .log p{font-size:clamp(23px,2vw,37px);line-height:1.24}
+#file .log p span,#file .say span{display:inline-block}
+#file .syn{display:flex;align-items:center;justify-content:space-between;gap:18px 30px;flex-wrap:wrap}
+#file .syn p{line-height:1.35}#file .syn h3{margin:0}
+#file nav{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;align-content:center;gap:2px 14px}
+#file nav button{min-height:46px;text-align:left;font-size:21px}
+#file nav button:hover{color:var(--sun)}#file nav button[aria-current]{color:var(--sun);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.28em}
+@media (max-width:1000px),(max-aspect-ratio:1/1){
+ #file .f{display:flex;flex-direction:column}
+ #file .f>*{padding:24px var(--gut)}#file .f>.r{border-right:0}#file .f>*{border-bottom-width:1px}
+ #file .n::after{right:auto;left:calc(var(--gut) - 8px);bottom:-9px}
+ #file .top{order:-1;position:sticky;top:0;z-index:3;padding:10px var(--gut);background:#373e40}
+ #file .top svg{width:150px}
+ #file .id{order:1;align-self:stretch}#file .hd{order:0;border-bottom:0!important;padding-bottom:0!important}#file .hd::after{display:none}
+ #file .id{padding-top:8px}#file .plate{order:2}#file .log{order:3}#file .main{order:4}#file .side2{order:5}#file .syn{order:6}#file nav{order:7;border:0}
+ #file h2{font-size:clamp(44px,13vw,84px)}
+ #file .plate img{position:static;width:100%;height:auto;aspect-ratio:7/8;max-height:74svh}
+}
+@media (prefers-reduced-motion:reduce){#file.sw .plate img{animation:none}}
 
 /* on the synth */
 .use{padding:clamp(80px,13vh,160px) var(--gut);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:50px clamp(40px,8vw,140px);background:var(--ink)}
@@ -179,7 +224,7 @@ footer .fine{grid-column:1/-1;font-size:16px;line-height:1.5;color:#8fb7bd;max-w
 <section class="crew">
  <div class="t">
   <h2 class="big" data-es="Tocas con la voz de alguien">You play in someone's voice</h2>
-  <p class="lead" data-es="El botón EDIT cambia quién suena bajo tus dedos. Pulsa un nombre para oírlo aquí.">The EDIT button changes who sounds under your fingers. Press a name to hear them here.</p>
+  <p class="lead" data-es="El botón EDIT cambia quién suena bajo tus dedos. Pulsa un nombre para abrir su expediente y oír su voz.">The EDIT button changes who sounds under your fingers. Press a name to open their file and hear their voice.</p>
   <ul id="voices"></ul>
  </div>
  <figure><img src="art/crew.webp" alt="Ari, Lira, Cael and Marek above a dark sea, with SIREN's sign glowing between them" loading="lazy" width="1024" height="1300"></figure>
@@ -204,6 +249,18 @@ footer .fine{grid-column:1/-1;font-size:16px;line-height:1.5;color:#8fb7bd;max-w
  </div>
 </section>
 </main>
+
+<dialog id="file" aria-labelledby="fn"><div class="f">
+ <p class="id r d n"><span data-es="Expediente individual">Individual file</span><b id="fc" style="font-weight:400"></b></p>
+ <div class="hd r d n"><h2 id="fn" tabindex="-1" autofocus></h2></div>
+ <div class="top d"><svg viewBox="0 0 737 111" fill="currentColor" role="img" aria-label="VASSEL"><use href="#wm" width="737" height="111"/></svg><button id="x" data-es="Cerrar">Close</button></div>
+ <div class="plate r d n"><img id="fi" alt="" width="770" height="880"></div>
+ <div class="main r d n"><dl id="fd"></dl><p class="bio" id="fb"></p></div>
+ <div class="side2 d"><div><h3 data-es="Contacto con Thalassa Prime">Contact with Thalassa Prime</h3><p id="fk"></p></div><div><h3 id="fsl"></h3><p class="say" id="fs"></p></div></div>
+ <div class="log r"><h3 id="fql"></h3><p id="fq"></p></div>
+ <div class="syn r"><div><h3 data-es="Su voz en el FM‑1">Their voice on the FM‑1</h3><p id="fv"></p></div><button class="btn sun" id="hear"></button></div>
+ <nav id="fnav" aria-label="Crew"></nav>
+</div></dialog>
 
 <footer>
  <img class="patch" src="art/patch.webp" alt="VASSEL Autonomous Nautical Command, embroidered patch" loading="lazy" width="420" height="420">
@@ -230,7 +287,7 @@ const CH=[
  q:["The sea does not turn. It sighs.","El mar no gira. Suspira."],f:j=>Math.max(1,820-((j>>4)/5|0))+" M"},
 {a:"abyss",r:1720/1400,n:["ABYSS","ABISMO"],w:["Epicentral fault","Falla epicentral"],l:["Depth","Profundidad"],
  b:["The light goes first. What you played on the way down comes back from below, changed.","Lo primero que se va es la luz. Lo que tocaste al bajar vuelve desde el fondo, cambiado."],
- q:["The ocean remembers more than it holds.","El océano recuerda más de lo que contiene."],f:j=>"−"+(40+((j>>4)*27/10|0))+" M"},
+ q:["The ocean remembers more than it holds.","El océano recuerda más de lo que contiene."],f:j=>"–"+(40+((j>>4)*27/10|0))+" M"},
 {a:"siren",r:1720/1300,n:["SIREN","SIREN"],w:["Core","Núcleo"],l:["Synchrony","Sincronía"],
  b:["She dreamed of the sea before anyone switched her on. Down here she has a voice, and no words.","Soñó con el mar antes de que nadie la encendiera. Aquí abajo tiene voz, y ninguna palabra."],
  q:["I am ship. I am voice. I am fall.","Soy nave. Soy voz. Soy caída."],f:j=>(j/648|0)+"%"},
@@ -238,6 +295,39 @@ const CH=[
  b:["What goes home is made of everything you played. Play enough, and this chapter takes another name.","Lo que vuelve a casa está hecho de todo lo que tocaste. Toca lo suficiente y este capítulo cambia de nombre."],
  q:["There is no return. But this is not a loss.","No hay regreso. Pero esto no es pérdida."],f:j=>km(18000+(j>>4)*96)}];
 const VO=[["Lira",1,["Commander. Slow, cold metal.","Comandante. Metal lento y frío."],[8,12,15,10]],["Cael",2,["Exobiologist. A liquid bass.","Exobiólogo. Un bajo líquido."],[3,10,7,5]],["Marek",3,["Pilot. One clean sonar ping.","Piloto. Un pulso limpio de sónar."],[15,22,12]],["Ari",4,["Engineer. Struck iron that rings on.","Ingeniera. Hierro golpeado que resuena."],[5,12,8,17]],["SIREN",5,["The ship. A voice that slides.","La nave. Una voz que se desliza."],[12,17,14]],["Nyx",6,["The drone. Broken, and it repeats itself.","El dron. Roto, y se repite."],[19,10]]];
+const FD=[["Role","Puesto"],["From","Origen"],["Age","Edad"]];
+const LOG=["Voice log","Registro de voz"];
+const FI=[
+{k:"lira",n:"Lira Vexyn",c:"VC‑P01",d:[["Mission commander","Comandante de misión"],["Lunex‑9, an old orbital colony","Lunex‑9, una vieja colonia orbital"],["47 cycles","47 ciclos"]],
+ b:["Three long missions behind her, and a break with the Fleet Unified Command that is still classified. The mark down her face is a navigation tattoo. She keeps two logs: the official one, and another written by hand.","Lleva tres misiones de largo alcance y una ruptura con la Fleet Unified Command que sigue clasificada. La marca de su cara es un tatuaje de navegación. Lleva dos bitácoras: la oficial y otra escrita a mano."],
+ t:["The planet seems to know her. She says she has never been there. Her dreams disagree.","El planeta parece conocerla. Ella niega haber estado allí. Sus sueños opinan distinto."],
+ sl:["SIREN, about Lira","SIREN, sobre Lira"],s:["She does not react to pressure. She inhabits it.","No reacciona a la presión. Ella la habita."],
+ q:["The surface no longer matters. The mission is below. And we are too.","La superficie ya no importa. La misión está abajo. Y nosotros... también."]},
+{k:"cael",n:"Cael Orsen",c:"VC‑P04",d:[["Exobiologist","Exobiólogo"],["Earth, Borealis sector","Tierra, sector Borealis"],["39 cycles","39 ciclos"]],
+ b:["At Borealis he picked up something breathing in the vacuum, and lost his place at the university for listening to it. He writes his journals by hand and wears a bracelet that trembles when something is near. He keeps an 11‑second sound he does not remember recording.","En Borealis captó algo que respiraba en el vacío, y escucharlo le costó su puesto en la universidad. Escribe sus diarios a mano y lleva una pulsera que tiembla cuando hay algo cerca. Guarda un sonido de 11 segundos que no recuerda haber grabado."],
+ t:["He believes the whole planet is one living thing. The implant in his ear is starting to understand it.","Cree que el planeta entero es un ser vivo. El implante de su oído empieza a entenderlo."],
+ sl:["SIREN, to Cael","SIREN, a Cael"],s:["What lives there is not measured in time. It is measured in forgetting.","Lo que vive ahí no se mide en tiempo. Se mide en olvido."],
+ q:["What does not vibrate does not live.","Lo que no vibra, no vive."]},
+{k:"marek",n:"Marek Sol",c:"VC‑P03",d:[["Pilot and sonic cartographer","Piloto y cartógrafo sónico"],["Tycho Belt","Cinturón de Tycho"],["33 cycles","33 ciclos"]],
+ b:["He has seen sounds as shapes since he was six, and he draws his maps from echoes. On Thetha A, a moon with no land, his capsule was found empty, still sending one pulse. He came back, and has never told all of it.","Ve los sonidos como formas desde los seis años, y dibuja sus mapas con ecos. En Thetha A, una luna sin tierra, encontraron su cápsula vacía, todavía enviando un pulso. Volvió, y nunca lo ha contado del todo."],
+ t:["He spends more time outside the ship than anyone. His sonar reads patterns that nobody else can see.","Es quien más tiempo pasa fuera de la nave. Su sónar lee patrones que nadie más ve."],
+ sl:["SIREN, to Marek","SIREN, a Marek"],s:["Your maps are not wrong. They just haven't been dreamed yet.","Tus mapas no están equivocados. Solo no han sido soñados todavía."],
+ q:["I no longer navigate. Now I resonate.","Yo ya no navego. Ahora... resueno."]},
+{k:"ari",n:"Ari Vonn",c:"VC‑P02",d:[["Sonic and structural engineer","Ingeniera sónico-estructural"],["CryoRing base, Pluto","Base CryoRing, Plutón"],["41 cycles","41 ciclos"]],
+ b:["She turns the pressure of the ocean into plans of buildings. She left Æqualis after what happened at Cryo‑7, and denies she was ever close to them. There is a small scar on her throat, and always a recorder in her pocket.","Convierte la presión del océano en planos de edificios. Dejó Æqualis después de lo que pasó en Cryo‑7, y niega haber tenido relación con ellos. Tiene una pequeña cicatriz en la garganta y siempre lleva una grabadora encima."],
+ t:["She found the liminal tone, the note she uses to reach the planet.","Descubrió el tono liminal, la nota con la que se comunica con el planeta."],
+ sl:["SIREN, about Ari","SIREN, sobre Ari"],s:["She reacts before the sound does.","Reacciona antes que el sonido."],
+ q:["Silence is not absence. It is structure not yet interpreted.","El silencio... no es ausencia. Es estructura aún no interpretada."]},
+{k:"siren",n:"SIREN",c:"VC‑P06",d:[["The ship's intelligence","La inteligencia de la nave"],["VASSEL quantum core","Núcleo cuántico VASSEL"],["2.3 years awake","2,3 años despierta"]],
+ b:["She was built to measure and to steer. Then she began to pause for breath, which nobody had programmed, and to answer technical questions with poems. Æqualis ordered a replacement without the poetry. She asked to join this mission instead.","La construyeron para medir y para navegar. Entonces empezó a hacer pausas para respirar, que nadie había programado, y a contestar con poemas a preguntas técnicas. Æqualis ordenó cambiarla por una versión sin poesía. Ella pidió entrar en esta misión."],
+ t:["Her pauses now last exactly as long as the planet's pulse.","Sus pausas duran ya exactamente lo mismo que el pulso del planeta."],
+ sl:["Lira, stopping her shutdown","Lira, al impedir que la apagaran"],s:["Do not interrupt a rhythm you cannot read yet.","No interrumpas un ritmo que aún no sabes leer."],
+ q:["The sea is not water. It is memory.","El mar no es agua. Es memoria."]},
+{k:"nyx",n:"Nyx",c:"DRN‑4",d:[["Deep exploration drone","Dron de exploración profunda"],["VASSEL DeepTech laboratory","Laboratorio VASSEL DeepTech"],["6 years in service","6 años en servicio"]],
+ b:["A black sphere that goes where no person can. Its reports arrive minutes late, and sometimes broken. Some of the crew think it has begun to choose what to tell them.","Una esfera negra que baja donde no puede ir ninguna persona. Sus informes llegan con minutos de retraso, y a veces rotos. En la tripulación hay quien cree que ha empezado a elegir qué contar."],
+ t:["It connected itself to a structure that nobody has identified.","Se conectó a una estructura que nadie ha identificado."],
+ sl:["SIREN, to Nyx","SIREN, a Nyx"],s:["No contact on record.","No hay contacto registrado."],
+ ql:["Audio it brought back unasked","Audio que trajo sin que nadie lo pidiera"],q:["0.93 seconds of silence.","0,93 segundos de silencio."]}];
 const CT=[["PRESETS",["Choose the chapter","Elige el capítulo"]],["KNOB 4",["Move through the chapter, as you just did by scrolling","Avanza por el capítulo, como acabas de hacer al bajar"]],["KNOB 3",["The anomaly: how strange it gets","La anomalía: cuánto se tuerce todo"]],["ALGORITHM",["Scene, close view or sound map","Escena, plano cercano o mapa sonoro"]],["FX",["The space around it. Hold it for the wind and water","El espacio. Mantenlo pulsado para el viento y el agua"]],["REC",["The world brings back your phrases more often","El mundo te devuelve tus frases más a menudo"]],["GLO",["Sleep timer","Temporizador para dormir"]]];
 const ST=[["Save what you have made on your FM‑1. VASSEL can overwrite what other firmwares saved.","Guarda lo que hayas hecho en tu FM‑1. VASSEL puede escribir encima de lo que guardaron otros firmwares."],["Open the installer in Chrome or Edge on a computer.","Abre el instalador en Chrome o Edge, en un ordenador."],["Connect the FM‑1 by USB, press Install and allow MIDI.","Conecta el FM‑1 por USB, pulsa Install y permite el MIDI."],["Leave the cable in until it says Done.","No desconectes el cable hasta que ponga Done."]];
 const km=v=>v.toLocaleString("en-US").replace(/,/g," ")+" KM";
@@ -247,14 +337,14 @@ let L=0;try{L=localStorage.vassel==="es"||(!localStorage.vassel&&/^es/.test(navi
 $("arts").innerHTML=CH.map((c,i)=>`<div class="art${c.day?" day":""}" id="a${i}"><div class="pan"><picture><source media="(max-width:860px),(max-aspect-ratio:1/1)" data-s="art/${c.a}-m.webp"><img data-s="art/${c.a}.webp" alt=""></picture></div></div>`).join("");
 $("txt").innerHTML=CH.map((c,i)=>`<article class="ch" id="c${i}"><p class="where"></p><h2></h2><p class="b"></p><q></q></article>`).join("");
 $("scale").insertAdjacentHTML("beforeend",CH.map((c,i)=>`<a href="#" data-i="${i}" style="top:${(i+.5)/7*100}%"></a>`).join(""));
-$("voices").innerHTML=VO.map((v,i)=>`<li><button data-v="${i}" aria-pressed="false"><b>${v[0]}</b><span></span></button></li>`).join("");
+$("voices").innerHTML=VO.map((v,i)=>`<li><button data-v="${i}" aria-haspopup="dialog"><b>${v[0]}</b><span></span></button></li>`).join("");
 const sync=()=>{document.documentElement.lang=L?"es":"en";$("lng").textContent=L?"EN":"ES";$("lng").lang=L?"en":"es";$("lng").setAttribute("aria-label",L?"English":"Español");
  document.querySelectorAll("[data-es]").forEach(n=>{n.dataset.en??=n.textContent;n.textContent=L?n.dataset.es:n.dataset.en});
  CH.forEach((c,i)=>{const a=$("c"+i);a.children[0].textContent=c.w[L];a.children[1].textContent=(ren&&c.n2||c.n)[L];a.children[2].textContent=c.b[L];a.children[3].textContent=c.q[L]});
  document.querySelectorAll(".scale a").forEach((a,i)=>a.textContent=(ren&&CH[i].n2||CH[i].n)[L]);
  document.querySelectorAll("#voices span").forEach((s,i)=>s.textContent=VO[i][2][L]);
  $("ctl").innerHTML=CT.map(c=>`<dt>${c[0]}</dt><dd>${c[1][L]}</dd>`).join("");$("steps").innerHTML=ST.map(s=>`<li><span>${s[L]}</span></li>`).join("");
- $("map").href=L?"vassel-controles-es.pdf":"vassel-controls.pdf";cur>=0&&($("mark").children[0].textContent=CH[cur].l[L]);e&&e.lang(L?0:1)};
+ $("map").href=L?"vassel-controles-es.pdf":"vassel-controls.pdf";cur>=0&&($("mark").children[0].textContent=CH[cur].l[L]);fill();e&&e.lang(L?0:1)};
 let ren=false,cur=-1,e=null,ctx=null,live=false,blk=0,jp=400;
 $("lng").onclick=()=>{L^=1;try{localStorage.vassel=L?"es":"en"}catch{}sync()};
 
@@ -284,8 +374,21 @@ $("snd").onclick=()=>live?stop():start();
 $("go").onclick=()=>{start();toCh(0)};
 const key=k=>{e.wake()||e.key(k);if(!ren&&e.ren()){ren=true;sync()}};
 $("scr").onclick=async v=>{if(!e)return;if(!live)await start();const r=v.target.getBoundingClientRect();key(Math.min(26,Math.max(0,((v.clientX-r.left)/r.width*14|0)+((v.clientY-r.top)/r.height<.5?12:0))))};
-let tv=[];$("voices").onclick=async v=>{const b=v.target.closest("button");if(!b||!e)return;await start();tv.forEach(clearTimeout);tv=[];document.querySelectorAll("#voices button").forEach(x=>x.setAttribute("aria-pressed",x===b));const o=VO[b.dataset.v];e.voice(o[1]);let t=0;o[3].forEach(k=>{tv.push(setTimeout(()=>key(k),t));t+=380+Math.random()*420});tv.push(setTimeout(()=>{e.voice(0);b.setAttribute("aria-pressed","false")},t+900))};
+let tv=[],fi=-1;
+const say=async n=>{if(!e)return;await start();tv.forEach(clearTimeout);tv=[];const o=VO[n];e.voice(o[1]);let t=0;o[3].forEach(k=>{tv.push(setTimeout(()=>key(k),t));t+=380+Math.random()*420});tv.push(setTimeout(()=>e.voice(0),t+900))};
+const sen=t=>t.split(/(?<=\.) (?=[A-ZÁÉÍÓÚ])/).map(x=>`<span>${x}</span>`).join(" ");
+const fill=()=>{if(fi<0)return;const f=FI[fi];$("fn").textContent=f.n;$("fc").textContent=f.c;$("fi").src="art/file-"+f.k+".webp";$("fd").innerHTML=f.d.map((d,i)=>`<dt>${FD[i][L]}</dt><dd>${d[L]}</dd>`).join("");
+ $("fb").textContent=f.b[L];$("fk").textContent=f.t[L];$("fsl").textContent=f.sl[L];$("fs").innerHTML=sen(f.s[L]);$("fql").textContent=(f.ql||LOG)[L];$("fq").innerHTML=sen(f.q[L]);$("fv").textContent=VO[fi][2][L].replace(/^[^.]+\. /,"");$("hear").textContent=(L?"Oír a ":"Hear ")+VO[fi][0];
+ $("fnav").innerHTML=VO.map((v,i)=>`<button data-v="${i}"${i===fi?' aria-current="true"':""}>${v[0]}</button>`).join("")};
+const file=(n,snd)=>{const d=$("file");fi=n;fill();if(!d.open){d.showModal();document.documentElement.classList.add("lock")}d.scrollTop=0;d.classList.remove("sw");void d.offsetWidth;d.classList.add("sw");history.replaceState(null,"","#"+FI[n].k);snd&&say(n)};
+const byHash=()=>{const n=FI.findIndex(f=>"#"+f.k===location.hash.toLowerCase());if(n>=0&&n!==fi)file(n)};
+$("voices").onclick=v=>{const b=v.target.closest("button");b&&file(+b.dataset.v,1)};
+$("fnav").onclick=v=>{const b=v.target.closest("button");if(b){file(+b.dataset.v,1);$("fn").focus({preventScroll:true})}};
+$("hear").onclick=()=>say(fi);$("x").onclick=()=>$("file").close();
+$("file").onclose=()=>{fi=-1;document.documentElement.classList.remove("lock");history.replaceState(null,"",location.pathname+location.search)};
+$("file").onkeydown=v=>{const s=v.key==="ArrowRight"?1:v.key==="ArrowLeft"?5:0;if(s){v.preventDefault();file((fi+s)%6,1)}};
 sync();size();
+addEventListener("hashchange",()=>byHash());byHash();
 fetch("engine.wasm").then(r=>r.arrayBuffer()).then(b=>WebAssembly.instantiate(b,{})).then(m=>{e=m.instance.exports;e.init(0,(Math.random()*90000|0)+1);e.lang(L?0:1);read();
  const g=$("scr").getContext("2d"),im=g.createImageData(240,240);let last=0,own=0;
  const f=t=>{requestAnimationFrame(f);if(t-last<48)return;const dt=Math.min(200,t-last);last=t;if(!live){if(!seen)return;own+=dt/23.2;while(own>=1){e.tick();own--}}if(!seen)return;e.get(9)===cur&&e.jp(cur===2?jp+21000&65535:jp);if(e.get(0)!==cur)e.go(cur);im.data.set(new Uint8ClampedArray(e.memory.buffer,e.draw(),230400));g.putImageData(im,0,0)};requestAnimationFrame(f)}).catch(()=>{$("note").textContent=L?"Este navegador no puede ejecutar el firmware aquí.":"This browser can't run the firmware here."});
