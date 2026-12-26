@@ -2,7 +2,9 @@
 
 ![SIREN, a face made of lines, on the FM-1's screen](docs/img/screen.png)
 
-A generative ambient firmware for the M-VAVE FM-1. It tells one story in seven chapters: CRYO-7, DRIFT, VASSEL_01, SURFACE, ABYSS, SIREN and RETURN?. Wander through them with PRESETS, or press SEQ and the whole story plays itself in about 38 minutes. There is no beat. What you play is remembered, and comes back changed.
+An interactive ambient album for the M-VAVE FM-1. It tells one story in seven chapters: CRYO-7, DRIFT, VASSEL_01, SURFACE, ABYSS, SIREN and RETURN?. The music is composed while you listen: let it run and the story moves on, or play along, and the ocean keeps your notes and brings them back changed. It never sounds the same way twice.
+
+Wander through the chapters with PRESETS, or press SEQ to travel through the whole story in about 38 minutes. There is no beat.
 
 **[Play it in the browser](https://vasselcommand.github.io/vassel-fm1/play/)** · **[Install it](https://vasselcommand.github.io/vassel-fm1/install/)** · Control map: [English](docs/vassel-controls.pdf), [español](docs/vassel-controles-es.pdf) · [Instagram](https://www.instagram.com/vassel_mission/)
 

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VASSEL, a generative ambient story for the FM‑1</title>
-<meta name="description" content="Seven chapters of generative ambient for the M‑VAVE FM‑1, from an ice base to the bottom of an ocean that remembers what you play.">
+<title>VASSEL, an interactive ambient album for the FM‑1</title>
+<meta name="description" content="An interactive ambient album for the M‑VAVE FM‑1. Seven chapters, an ocean that remembers what you play, and never the same way twice.">
 <meta property="og:title" content="VASSEL">
-<meta property="og:description" content="A generative ambient story in seven chapters for the M‑VAVE FM‑1.">
+<meta property="og:description" content="An interactive ambient album in seven chapters, for the M‑VAVE FM‑1. It never sounds the same way twice.">
 <meta property="og:image" content="https://vasselcommand.github.io/vassel-fm1/art/share.jpg">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
@@ -87,6 +87,13 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #mark i{width:38px;height:3px;background:var(--paper)}
 
 /* the crew */
+.idea{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);align-items:start;padding:clamp(96px,17vh,190px) 0;background:#00161e}
+.idea::before{content:"";position:absolute;inset:0;z-index:-1;background:url(art/depth.webp) 50% 100%/cover;opacity:.5;-webkit-mask:linear-gradient(#0000,#000 30%,#000 62%,#0000);mask:linear-gradient(#0000,#000 30%,#000 62%,#0000)}
+.idea h2{padding:0 var(--gut);font-size:clamp(46px,6.2vw,108px);line-height:1;text-wrap:balance}
+.idea div{padding-right:var(--gut)}
+.idea p{text-wrap:pretty;font-size:clamp(22px,2.05vw,34px);line-height:1.36;max-width:25em;text-shadow:0 0 14px #000d14,0 0 14px #000d14}
+.idea p+p{margin-top:1.05em}
+@media (max-width:900px){.idea{display:block}.idea div{padding:34px var(--gut) 0}}
 .crew{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);background:#00161e;overflow:hidden}
 .crew .t{padding:clamp(70px,11vh,130px) var(--gut);align-self:center}
 h2.big{font-size:clamp(40px,4.7vw,76px);line-height:1.16;text-wrap:balance}
@@ -202,7 +209,7 @@ footer .fine{grid-column:1/-1;font-size:16px;line-height:1.5;color:#8fb7bd;max-w
  <div class="in">
   <h1 aria-label="VASSEL"><svg viewBox="0 0 737 111" fill="currentColor" aria-hidden="true"><use href="#wm" width="737" height="111"/></svg></h1>
   <div class="row">
-   <p data-es="Una historia que se toca sola, para el M‑VAVE FM‑1. Siete capítulos de ambient generativo, desde una base de hielo hasta el fondo de un océano que recuerda lo que tocas.">A story that plays itself, for the M‑VAVE FM‑1. Seven chapters of generative ambient, from an ice base to the bottom of an ocean that remembers what you play.</p>
+   <p data-es="Un álbum de ambient interactivo para el M‑VAVE FM‑1. Siete capítulos, desde una base de hielo hasta el fondo de un océano que recuerda lo que tocas. Nunca suena dos veces igual.">An interactive ambient album for the M‑VAVE FM‑1. Seven chapters, from an ice base to the bottom of an ocean that remembers what you play. It never sounds the same way twice.</p>
    <div class="acts"><button class="btn sun" id="go" data-es="Bajar con sonido">Descend with sound</button><a class="btn" href="install/" data-es="Instalar en un FM‑1">Install on an FM‑1</a></div>
   </div>
  </div>
@@ -221,6 +228,15 @@ footer .fine{grid-column:1/-1;font-size:16px;line-height:1.5;color:#8fb7bd;max-w
  </div>
 </section>
 
+<section class="idea">
+ <h2 class="big" data-es="Un álbum que se toca">An album you can play</h2>
+ <div>
+  <p data-es="VASSEL compone su música mientras la escuchas. Déjalo sonar y la historia avanza. Toca, y el océano guarda tus notas y te las devuelve cambiadas.">VASSEL composes its music while you listen. Let it run and the story moves on. Play, and the ocean keeps your notes and brings them back changed.</p>
+  <p data-es="Por eso no hay dos escuchas iguales. La tuya existe una sola vez.">That is why no two listens are alike. Yours exists only once.</p>
+  <p data-es="El FM‑1 tiene pantalla, teclas, mandos y sonido, todo en la mano. Lo usamos entero para algo que un disco no puede hacer: una narración musical en la que estás dentro.">The FM‑1 has a screen, keys, knobs and sound, all in one hand. We use the whole of it for something a record cannot do: a musical narrative with you inside.</p>
+ </div>
+</section>
+
 <section class="crew">
  <div class="t">
   <h2 class="big" data-es="Tocas con la voz de alguien">You play in someone's voice</h2>
@@ -233,7 +249,7 @@ footer .fine{grid-column:1/-1;font-size:16px;line-height:1.5;color:#8fb7bd;max-w
 <section class="use">
  <div>
   <h2 class="big" data-es="Déjalo solo, o tócalo">Leave it alone, or play it</h2>
-  <p class="lead" data-es="Pulsa SEQ y la historia se cuenta sola en unos 38 minutos. O quédate en un capítulo toda la noche. No hay ritmo, y las teclas empiezan en una escala segura.">Press SEQ and the story tells itself in about 38 minutes. Or stay in one chapter all night. There is no beat, and the keys start in a safe scale.</p>
+  <p class="lead" data-es="Pulsa SEQ para recorrer la historia entera, unos 38 minutos, y toca encima cuando quieras. O quédate en un capítulo toda la noche. No hay ritmo, y las teclas empiezan en una escala segura.">Press SEQ to travel through the whole story, about 38 minutes, and play along whenever you like. Or stay in one chapter all night. There is no beat, and the keys start in a safe scale.</p>
   <div class="acts"><a class="btn" id="map" href="vassel-controls.pdf" data-es="Mapa de controles (PDF)">Control map (PDF)</a><a class="btn" href="play/" data-es="Tocarlo entero en el navegador">Play all of it in the browser</a></div>
  </div>
  <dl id="ctl"></dl>
