@@ -1,0 +1,12 @@
+{
+  "what": "A generative ambient story in seven chapters, from an ice base to the bottom of an ocean that remembers what you play. Wander freely, or press SEQ and it tells itself in about 38 minutes, with two endings. No beat. Keys start in a safe scale. English and Spanish.",
+  "displayname": "VASSEL",
+  "author": "VASSEL Command",
+  "kinds": ["synth"],
+  "devices": ["m-vave-fm-1"],
+  "play": "https://vasselcommand.github.io/vassel-fm1/play/",
+  "cheat": "https://vasselcommand.github.io/vassel-fm1/vassel-controls.pdf",
+  "image": "docs/img/screen.png",
+  "color": "#5FD3DA",
+  "sounds": "none"
+}

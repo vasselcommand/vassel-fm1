@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "vassel",
+  "name": "VASSEL",
+  "author": "VASSEL Command",
+  "license": "MPL-2.0",
+  "tagline": "A generative ambient descent for the FM-1",
+  "description": "The VASSEL story in seven generative ambient chapters, from the ice of CRYO-7 to the bottom of an ocean that remembers what you play. Wander freely, or let it tell the whole story in about 38 minutes, with two endings. No beat; the keys are always in tune.",
+  "tags": ["ambient", "generative"],
+  "install": "https://vasselcommand.github.io/vassel-fm1/install/",
+  "site": "https://vasselcommand.github.io/vassel-fm1/",
+  "source": "https://github.com/vasselcommand/vassel-fm1",
+  "screenshot": "docs/img/screen.png",
+  "hardware": {
+    "models": ["FM-1"],
+    "flash": ["856014", "B36014"],
+    "features": ["usb-audio-in", "screen-reader"]
+  },
+  "credits": "Story, characters and identity: VASSEL by David Sánchez de Mingo. Built on fm1-base by Charles Vestal and felucca-bsp by Leo Kuroshita (Hügelton Instruments). Screen lettering: Share Tech by Carrois Apostrophe (OFL)."
+}

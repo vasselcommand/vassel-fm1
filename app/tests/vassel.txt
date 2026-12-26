@@ -1,0 +1,109 @@
+wait 5000
+expect world 0
+shot cryo-titulo.png
+wait 12000
+shot cryo.png
+wav a.wav
+turn PRESET -1
+wait 1500
+expect world 5
+shot siren-titulo.png
+wait 14000
+shot siren.png
+turn ALGO 1
+wait 5000
+shot siren-cerca.png
+turn PRESET 1
+wait 1000
+expect world 5
+shot cerrado.png
+turn PRESET -1
+wait 14000
+expect world 4
+turn K4 6
+wait 9000
+shot abismo-cerca.png
+turn ALGO -1
+turn K4 60
+wait 4000
+expect store_writes 1
+turn PRESET 2
+wait 2500
+expect world 6
+wait 14000
+shot retorno.png
+turn PRESET -3
+wait 14000
+expect world 3
+shot superficie.png
+tapkey 7
+wait 400
+tapkey 9
+wait 400
+tapkey 12
+wait 5000
+expect memories 1
+midi 90 3C 64
+wait 6000
+expect memories 2
+turn PRESET -1
+wait 14000
+expect world 2
+shot nave.png
+press SEQ
+wait 900
+release SEQ
+wait 1500
+expect story 1
+expect world 2
+tap HOME
+wait 9000
+shot status.png
+tap HOME
+wait 1000
+shot log.png
+tap HOME
+wait 3000
+wavstop
+tap PLAY
+wait 14000
+shot stopped.png
+tap PLAY
+tap SAVE
+wait 500
+expect store_writes 2
+tap SEQ
+wait 1000
+expect story 0
+tap SEQ
+wait 3000
+expect story 1
+expect world 0
+tap SEL
+tap SEL
+tap SEL
+wait 200
+shot progresion.png
+tapkey 1
+wait 3000
+shot acorde.png
+press HOME
+wait 900
+release HOME
+wait 300
+shot idioma.png
+expect store_writes 3
+tap HOME
+wait 600
+shot estado-es.png
+tap HOME
+wait 600
+shot log-es.png
+tap HOME
+reboot
+wait 2500
+expect world 2
+expect story 1
+expect memories 2
+wait 3000
+shot woke.png

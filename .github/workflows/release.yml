@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: MPL-2.0
+# Push a tag such as v0.8: The Firmware Hub's shared builder builds the package from this source, signs it and releases it.
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  build:
+    uses: zvenson/fm1-build/.github/workflows/build.yml@v1
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    with:
+      build: |
+        set -e
+        sudo apt-get install -y -qq libfribidi0
+        sh build.sh --release "${GITHUB_REF_NAME#v}"
+      packages: app/build/vassel-*.fwsc
